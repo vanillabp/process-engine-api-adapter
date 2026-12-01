@@ -80,6 +80,12 @@
     <process-engine-api.version>1.8</process-engine-api.version>
     <spring-boot.version>4.1.3</spring-boot.version>
     <quarkus.version>3.40.1.2</quarkus.version>
+    <!-- The H2 version the Quarkus modules test with. This repository imports the Spring
+         Boot BOM before the Quarkus BOM, so those modules would otherwise get Spring Boot's
+         older H2, and Quarkus refuses to start on an H2 older than the one its own BOM
+         names. Keep it at least at the H2 version of quarkus-bom. Running ahead of Quarkus
+         does no harm, because Quarkus only checks for "at least". -->
+    <h2.version.quarkus>2.5.252</h2.version.quarkus>
   </properties>
 
   <dependencyManagement>
