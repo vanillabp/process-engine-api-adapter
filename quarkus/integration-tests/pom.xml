@@ -22,7 +22,27 @@
     <!-- and therefore no javadoc to check: the goal is bound in every module of this
          build, and a module which publishes nothing has no reader to write for -->
     <maven.javadoc.skip>true</maven.javadoc.skip>
+    <!-- The H2 version this Quarkus module tests with. The parent imports the Spring Boot
+         BOM before the Quarkus BOM, so the module would otherwise get Spring Boot's older H2,
+         and Quarkus refuses to start on an H2 older than the one its own BOM names. Keep it at
+         least at the H2 version of quarkus-bom. Running ahead of Quarkus does no harm, because
+         Quarkus only checks for "at least". The value stands here and not in the parent,
+         because the published POM of this module has to carry it. -->
+    <h2.version.quarkus>2.5.252</h2.version.quarkus>
   </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- H2 comes from the Quarkus platform here. The parent imports the Spring Boot BOM
+           first, which would give this module Spring Boot's H2, and Quarkus stops at startup
+           on an H2 older than its own. See h2.version.quarkus above. -->
+      <dependency>
+        <groupId>com.h2database</groupId>
+        <artifactId>h2</artifactId>
+        <version>${h2.version.quarkus}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <dependencies>
     <dependency>
