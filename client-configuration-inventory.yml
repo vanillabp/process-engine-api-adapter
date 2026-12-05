@@ -99,6 +99,12 @@ settings:
           Time limits which the engine behind the API applies. The adapter subscribes to tasks and
           sends messages without them, so the defaults of that engine apply, and not every engine
           reads them.
+      - names: [ACTIVITY_INSTANCE_ID]
+        reason: >-
+          A key which the engine fills into the meta data of a delivered task, for log or trace
+          correlation. A user does not set it, so there is nothing to configure. The adapter passes
+          the meta data on unchanged, so an observer of user tasks can already read it where the
+          engine fills it.
   commands:
     set-by-adapter:
       - names:
