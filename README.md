@@ -75,7 +75,7 @@ Camunda 8. This repository could not draw that comparison on its own.
 
 ## Coordinates
 
-Parent (all modules are `2.0.0-SNAPSHOT`, groupId `io.vanillabp`):
+Parent (all modules are `2.0.1-SNAPSHOT`, groupId `io.vanillabp`):
 
 |        Module         |                    Artifact                     |                   Purpose                    |
 |-----------------------|-------------------------------------------------|----------------------------------------------|
@@ -91,7 +91,7 @@ Parent (all modules are `2.0.0-SNAPSHOT`, groupId `io.vanillabp`):
 <dependency>
   <groupId>io.vanillabp</groupId>
   <artifactId>process-engine-api-adapter-spring-boot</artifactId>
-  <version>2.0.0-SNAPSHOT</version>
+  <version>2.0.1-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -101,7 +101,7 @@ Parent (all modules are `2.0.0-SNAPSHOT`, groupId `io.vanillabp`):
 <dependency>
   <groupId>io.vanillabp</groupId>
   <artifactId>process-engine-api-adapter-quarkus</artifactId>
-  <version>2.0.0-SNAPSHOT</version>
+  <version>2.0.1-SNAPSHOT</version>
 </dependency>
 ```
 
