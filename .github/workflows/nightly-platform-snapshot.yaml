@@ -65,7 +65,7 @@ jobs:
             maven-${{ hashFiles('**/pom.xml') }}-
             maven-
       # the cache above can hold old snapshots of our own, so they go and Maven fetches the newest
-      - uses: ./.github/actions/forget-cached-snapshots
+      - uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
       # The step which names the snapshot reads what is newer than this marker, so it names
       # only what Maven fetched tonight.
       - name: Mark the moment the build starts
@@ -179,7 +179,7 @@ jobs:
       # cache holds third-party artifacts and our releases.
       - name: Keep our own snapshots out of the Maven cache
         if: github.ref == 'refs/heads/main'
-        uses: ./.github/actions/forget-cached-snapshots
+        uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
       # The key comes from the restore step: the build can write POMs under target, and
       # hashFiles would then give a different key here.
       - uses: actions/cache/save@v6

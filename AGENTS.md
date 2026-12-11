@@ -104,8 +104,12 @@ A merge happens on GitHub, and nobody can change a `see decision 21` in a Java f
 The check:
 
 ```bash
-bin/check-decision-numbers.sh
+script=$(curl -fsSL https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/check-decision-numbers.sh) && bash -c "$script"
 ```
+
+All VanillaBP repositories share this script. It lives in
+[maven-release-parent](https://github.com/vanillabp/maven-release-parent#shared-build-files). The
+other check scripts run with the same command and their own name.
 
 The script reports and changes nothing. By hand it is:
 
@@ -134,14 +138,14 @@ outside the branch has seen the number. So correcting it costs nothing beyond th
 Every other running number is checked the same way. The story prompts are such a series. They are
 kept outside this repository, so they are checked where they are kept.
 
-After you renumber, run `bin/check-decision-citations.sh`. It says whether every citation of a
-decision still points at an entry. It also finds a citation which is wrapped over two lines. The
-*Checks* workflow runs it on every pull request.
+After you renumber, run `check-decision-citations.sh`. It says whether every citation of a decision
+still points at an entry. It also finds a citation which is wrapped over two lines. The *Checks*
+workflow runs it on every pull request.
 
-`bin/check-orphaned-javadoc.sh` finds a javadoc block which stands directly in front of a second
-one. Javadoc drops such a block without a word, so its text appears nowhere. Run the script when
-you wrote or moved a comment. If it reports a block, move the block back to the element it
-describes. Do not delete it.
+`check-orphaned-javadoc.sh` finds a javadoc block which stands directly in front of a second one.
+Javadoc drops such a block without a word, so its text appears nowhere. Run the script when you
+wrote or moved a comment. If it reports a block, move the block back to the element it describes. Do
+not delete it.
 
 ## What code may point at
 
