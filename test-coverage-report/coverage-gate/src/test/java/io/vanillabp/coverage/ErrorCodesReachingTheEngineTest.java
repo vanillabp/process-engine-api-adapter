@@ -2,11 +2,16 @@ package io.vanillabp.coverage;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+import java.util.regex.Pattern;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import io.vanillabp.integration.test.utils.CoverageGate;
+import io.vanillabp.integration.test.utils.ErrorCodesReachingTheEngine;
+import io.vanillabp.integration.test.utils.ErrorCodesReachingTheEngine.ErrorCommand;
 import io.vanillabp.integration.test.utils.SuppressOutputExtension;
 
 /**
@@ -21,13 +26,22 @@ import io.vanillabp.integration.test.utils.SuppressOutputExtension;
 @ExtendWith(SuppressOutputExtension.class)
 public class ErrorCodesReachingTheEngineTest {
 
+  /**
+   * The constructor calls which put a BPMN error code into a command for the engine. The class
+   * of the API is listed next to the subclass of the adapter, because a command built directly
+   * from the class of the API reaches the engine just as well. The error code is the second
+   * argument of both. The first is the task id.
+   */
+  private static final List<ErrorCommand> COMMANDS = List
+      .of(new ErrorCommand(Pattern.compile("new\\s+(?:Pea)?CompleteTaskByErrorCmd\\s*\\("), 1));
+
   @Test
   @DisplayName("Every error code this adapter sends to the engine goes through the scoping helper")
   public void everyErrorCodeIsScoped() {
 
     final var root = CoverageGate.repositoryRoot("coverage.repository.root");
 
-    final var offenders = ErrorCodesReachingTheEngine.unscopedErrorCodes(root);
+    final var offenders = ErrorCodesReachingTheEngine.unscopedErrorCodes(root, COMMANDS);
 
     assertTrue(
         offenders.isEmpty(),
@@ -41,7 +55,7 @@ public class ErrorCodesReachingTheEngineTest {
 
     final var root = CoverageGate.repositoryRoot("coverage.repository.root");
 
-    final var callSites = ErrorCodesReachingTheEngine.callSites(root);
+    final var callSites = ErrorCodesReachingTheEngine.callSites(root, COMMANDS);
 
     assertTrue(
         callSites > 0,
