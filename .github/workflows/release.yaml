@@ -1,0 +1,274 @@
+name: Release 🚀
+# A release is started by hand and does three things: it publishes the artifacts to Maven
+# Central from a release branch, it leaves a tag and a draft release behind, and it opens
+# the pull request which carries the version bump back into main.
+#
+# This adapter is not released with VanillaBP 2.0, because of the gaps in GAPS.md. The
+# workflow is here so that a maintainer can release it once it is ready.
+#
+# main depends on a SNAPSHOT of the platform until that is on Maven Central. The release
+# sets its own version and raises such dependencies to their released versions on the
+# release branch, see "Versions in a release" in the README of maven-release-parent. It
+# cannot run while a SNAPSHOT is left after that: Maven Central refuses such a dependency,
+# and it refuses it after the build, which is why the check below ends the run before
+# anything is signed.
+"on":
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Version to release (e.g. 2.0.1)
+        required: true
+      train:
+        description: "Release train, e.g. 2.0. Empty: this release uploads to Maven Central itself. Set: the bundle is kept for release-train.yaml in maven-release-parent. Release the repositories of a train in the order of their dependencies: each release reads the bundles of the releases before it."
+        required: false
+        default: ""
+permissions:
+  contents: write
+  pull-requests: write
+  # what the first step of the release asks GitHub for
+  actions: read
+  checks: read
+  statuses: read
+env:
+  # release-versions.sh from main of maven-release-parent, so a fix of the script reaches every
+  # repository at once.
+  RELEASE_VERSIONS_SH: "https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/release-versions.sh"
+  # The inputs reach the scripts below as environment variables only. GitHub puts an
+  # expression into a script before the shell reads it, so an input with shell syntax in it
+  # would run as code.
+  VERSION: "${{ inputs.release_version }}"
+  TRAIN: "${{ inputs.train }}"
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # Before everything else, because the inputs become the names of a branch, a tag and an
+      # artifact. The version has to be three numbers, which the next snapshot is calculated
+      # from. A suffix after a hyphen is allowed, and the next snapshot keeps it.
+      - name: Check the inputs
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?$ ]] || [[ "$VERSION" == *SNAPSHOT* ]]; then
+            echo "::error::The version to release has to be three numbers with dots between them, for example 2.0.0. A suffix of letters, digits and dots may follow after a hyphen."
+            exit 1
+          fi
+          if [ -n "$TRAIN" ] && ! [[ "$TRAIN" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::The name of the release train may have letters, digits, dots, underscores and hyphens only, for example P2.0.1_BC1.0.0."
+            exit 1
+          fi
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # A release runs no tests, so one of the workflows named below must have run all of them
+      # on this commit before. The commit can be on any branch, a hotfix branch for example.
+      - name: Refuse a commit which has not passed all tests
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/release-versions.sh" "$RELEASE_VERSIONS_SH"
+          bash "$RUNNER_TEMP/release-versions.sh" commit-is-green nightly-platform-snapshot.yaml publish-snapshots.yaml
+      # Maven 3.10 writes 'maven-metadata-local.xml' and '_remote.repositories' into the
+      # staging directory of central-publishing-maven-plugin, and the Central Portal refuses
+      # the bundle: "Bundle has content that does NOT have a .pom file". The runner image
+      # ships 3.10 now, so the release brings its own 3.9. Remove this step once a plugin
+      # version stages a clean bundle under Maven 3.10.
+      - name: Use Maven 3.9
+        uses: vanillabp/maven-release-parent/.github/actions/use-maven@main
+      - name: Extract last released version
+        env:
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: |
+          apiUrl="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest"
+          lastReleasedVersionApiResult=$(curl -s \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${apiUrl}")
+          lastReleasedVersion=$(echo "${lastReleasedVersionApiResult}" \
+            | jq -r '.tag_name')
+          if [ "${lastReleasedVersion}" = "null" ] || [ -z "${lastReleasedVersion}" ]; then
+            echo "No GitHub release found using ${apiUrl}, falling back to first commit"
+
+            git fetch --quiet --depth=1 origin
+            firstCommit=$(git rev-list --max-parents=0 HEAD)
+
+            lastReleasedVersion="${firstCommit}"
+          else
+            lastReleasedVersion="${lastReleasedVersion#v}"
+          fi
+          echo "LAST_RELEASED_VERSION=${lastReleasedVersion}" >> "${GITHUB_ENV}"
+          echo "Last released version: ${lastReleasedVersion}"
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          server-id: vanillabp-central
+          server-username-env-var: MAVEN_USERNAME
+          server-password-env-var: MAVEN_PASSWORD
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
+          gpg-private-key: "${{ secrets.MAVEN_GPG_PRIVATE_KEY }}"
+      # The Maven repository of the newest run on main, read only. A release never writes
+      # it.
+      - uses: actions/cache/restore@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('**/pom.xml') }}-${{ github.run_id }}
+          restore-keys: |
+            maven-${{ hashFiles('**/pom.xml') }}-
+            maven-
+      # the cache above can hold old snapshots of our own, so they go and Maven fetches the newest
+      - uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
+      # The commit this release was started on, which is the one the first step asked about
+      - name: Create release branch
+        run: |
+          git checkout -b "release/$VERSION" "$GITHUB_SHA"
+      - name: Set Maven release version
+        run: |
+          mvn --batch-mode versions:set -DprocessAllModules=true -DnewVersion="$VERSION"
+          find . -name pom.xml.versionsBackup -delete
+      # A version on Maven Central never changes. Below that line nobody can use this version
+      # yet, so the steps at the end may move its tag and reuse its branch and pull request
+      # when a release of the same version runs again.
+      - name: Refuse a version which Maven Central has already
+        run: bash "$RUNNER_TEMP/release-versions.sh" unpublished "$VERSION"
+      # A release train builds the bundle of each release and keeps it as an Actions artifact.
+      # release-train.yaml in maven-release-parent uploads the bundles of all repositories of
+      # a train as one deployment, because Sonatype allows only a few deployments a month.
+      # The bundles of the train which are already there go into the local Maven repository,
+      # so this build finds the versions which are not on Maven Central yet. See the README
+      # of maven-release-parent.
+      - name: Read the bundles of the release train
+        if: inputs.train != ''
+        env:
+          LINE: "main"
+          # reads the Actions artifacts of the other repositories, which GITHUB_TOKEN cannot
+          GH_TOKEN: "${{ secrets.VANILLABP_USER_TOKEN }}"
+        run: |
+          # the shared part of a release train lives once, in maven-release-parent
+          curl -fsSL -o "$RUNNER_TEMP/release-train.sh" \
+            https://raw.githubusercontent.com/vanillabp/maven-release-parent/main/.github/scripts/release-train.sh
+          bash "$RUNNER_TEMP/release-train.sh" prepare "$TRAIN" "$LINE"
+      # main depends on a SNAPSHOT of the platform until it is on Maven Central. The release
+      # branch gets the released versions here, from the bundles of the train or from Maven
+      # Central. If one is in neither place, the release stops before anything leaves this
+      # build, and the message names the repository to release first.
+      - name: Use the released versions of VanillaBP
+        run: bash "$RUNNER_TEMP/release-versions.sh" raise "$TRAIN"
+      # 'raise' changes io.vanillabp* only. Any other SNAPSHOT stops the release here, also one
+      # of a library from outside VanillaBP. It has to be on Maven Central first, and main has
+      # to name its released version.
+      - name: No SNAPSHOT is left
+        run: bash "$RUNNER_TEMP/release-versions.sh" no-snapshots
+      - name: Build & deploy to Maven Central
+        run: |
+          mvn --batch-mode -DskipTests -DskipITs \
+          $TRAIN_ARGS clean deploy -P release,central-portal
+        env:
+          # builds the bundle and does not upload it. '-DskipUpload' is for a POM which
+          # configures the plugin without the property of release-parent
+          TRAIN_ARGS: "${{ inputs.train != '' && '-Dcentral.skip.upload=true -DskipUpload=true' || '' }}"
+          # maven-gpg-plugin 3.2 reads the passphrase from this variable. Passing it as
+          # -Dgpg.passphrase is deprecated since 3.2
+          MAVEN_GPG_PASSPHRASE: "${{ secrets.MAVEN_GPG_PASSPHRASE }}"
+          MAVEN_USERNAME: "${{ secrets.MAVEN_CENTRAL_PORTAL_TOKEN_USER }}"
+          MAVEN_PASSWORD: "${{ secrets.MAVEN_CENTRAL_PORTAL_TOKEN_PW }}"
+          # like every other Maven build of this repository
+          CI: false
+      - name: Pack the bundle for the release train
+        if: inputs.train != ''
+        env:
+          LINE: "main"
+        run: bash "$RUNNER_TEMP/release-train.sh" pack "$TRAIN" "$LINE" "$VERSION"
+      - name: Keep the bundle for the release train
+        if: inputs.train != ''
+        uses: actions/upload-artifact@v7
+        with:
+          # one name per repository and line: a new build of the same line replaces the old
+          # one, and release-train.yaml takes the newest
+          name: "release-train-${{ inputs.train }}-${{ github.event.repository.name }}-main"
+          path: "${{ runner.temp }}/release-train/"
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true
+      - name: Commit release version
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          { echo "Prepare release v$VERSION"; if [ -s "$RUNNER_TEMP/raised-versions.txt" ]; then echo; cat "$RUNNER_TEMP/raised-versions.txt"; fi; } \
+            | git commit -F -
+      - name: Create Git tag
+        run: |
+          if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            # Maven Central has no artifact of this version, checked before the build, so a
+            # release of the same version which runs again may move the tag
+            echo "::warning::Tag $VERSION exists already. This release moves it to this build."
+            git tag -f -a "$VERSION" -m "Release $VERSION"
+            git push --force origin "refs/tags/$VERSION"
+          else
+            git tag -a "$VERSION" -m "Release $VERSION"
+            git push origin --tags
+          fi
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          tag_name: "${{ github.event.inputs.release_version }}"
+          name: "v${{ github.event.inputs.release_version }}"
+          generate_release_notes: true
+          append_body: |2
+
+            **Full Changelog:** [`${{ env.LAST_RELEASED_VERSION }}...${{ github.event.inputs.release_version }}`](https://github.com/vanillabp/process-engine-api-adapter/compare/${{ env.LAST_RELEASED_VERSION }}...${{ github.event.inputs.release_version }})
+          draft: true
+      - name: Calculate next snapshot version
+        run: |
+          # raises the patch and keeps what follows the first dash, so 2.0.0 becomes
+          # 2.0.1-SNAPSHOT
+          if [[ ! "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$VERSION' is not of the form 1.2.3 or 1.2.3-<suffix>"
+            exit 1
+          fi
+          NEXT_SNAPSHOT="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))${BASH_REMATCH[4]}-SNAPSHOT"
+          echo "Next snapshot version: $NEXT_SNAPSHOT"
+          echo "NEXT_SNAPSHOT=$NEXT_SNAPSHOT" >> "$GITHUB_ENV"
+      - name: Set next snapshot version
+        run: |
+          mvn --batch-mode versions:set -DprocessAllModules=true -DnewVersion="$NEXT_SNAPSHOT"
+          find . -name pom.xml.versionsBackup -delete
+          mvn --batch-mode -DskipTests -DskipITs package
+      - name: Commit next snapshot version
+        run: |
+          git add -A
+          git commit -m "Set next version $NEXT_SNAPSHOT"
+          if git ls-remote --exit-code --heads origin "release/$VERSION" > /dev/null; then
+            echo "::warning::Branch release/$VERSION exists already. This release replaces it with this build."
+            git push --force origin "HEAD:release/$VERSION"
+          else
+            git push origin "HEAD:release/$VERSION"
+          fi
+      # A pull request which the workflow token opens starts no workflow, so the checks which
+      # main requires would never run on it. A token of the GitHub App vanillabp-ops avoids
+      # that: the pull request comes from the app and its checks start like for any other.
+      # It needs the Actions variable OPS_APP_CLIENT_ID and the secret OPS_APP_PRIVATE_KEY.
+      # Without them the workflow token opens the pull request, and a maintainer has to start
+      # its checks. The token is taken here and not at the checkout: it lasts one hour only,
+      # and the tag and the release branch stay pushed with the workflow token.
+      - name: Get a token of the app vanillabp-ops
+        id: app
+        if: "${{ vars.OPS_APP_CLIENT_ID != '' }}"
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: "${{ vars.OPS_APP_CLIENT_ID }}"
+          private-key: "${{ secrets.OPS_APP_PRIVATE_KEY }}"
+      - name: Create PR to merge release branch
+        run: |
+          if [ -n "$(gh pr list --head "release/$VERSION" --base "$GITHUB_REF_NAME" --state open --json number --jq '.[].number')" ]; then
+            echo "::warning::The pull request of release/$VERSION is open already. This release reuses it."
+            exit 0
+          fi
+          gh pr create \
+            --title "Merge release/$VERSION into $GITHUB_REF_NAME" \
+            --body "Automated PR to merge release branch." \
+            --base "$GITHUB_REF_NAME" \
+            --head "release/$VERSION"
+        env:
+          GH_TOKEN: "${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}"

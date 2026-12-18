@@ -867,6 +867,30 @@ half later, inside somebody's pull request. The nightly build writes down which 
 it used, with the timestamp and the build number. So a red night can be read either as a break of
 the platform or as a break of this repository.
 
+## Release
+
+This adapter is not released with VanillaBP 2.0, because it still has the gaps listed in
+[`GAPS.md`](./GAPS.md). Until a release exists, use the snapshots described in
+[`CONTRIBUTING.md`](./CONTRIBUTING.md#snapshots-on-maven-central).
+
+A maintainer starts a release by hand with the workflow *Release*
+(`.github/workflows/release.yaml`) and gives it the version, for example `2.0.1`. The workflow
+works like the release of every other VanillaBP repository:
+
+1. It stops unless the commit has passed all tests in *Build and publish snapshots* or in the
+   nightly build.
+2. It creates the branch `release/<version>` and sets the version there.
+3. It replaces each SNAPSHOT of another VanillaBP repository with its released version, and it
+   stops if any SNAPSHOT is left. Maven Central refuses a release which depends on one.
+4. It builds with Maven 3.9 and the profiles `release,central-portal`, and uploads to Maven Central.
+   Maven 3.10 writes files into the bundle which the Central portal refuses.
+   The test modules and the coverage reports stay out of the bundle.
+5. It tags the commit, writes a GitHub release as a draft, and opens a pull request which brings
+   the next snapshot version back into the branch the release started from.
+
+A maintainer then publishes the draft release, with notes about what changed, and merges the pull
+request.
+
 ## Test coverage
 
 `mvn install` builds one aggregated JaCoCo report per platform:
