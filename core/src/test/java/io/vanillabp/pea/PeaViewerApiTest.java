@@ -182,15 +182,13 @@ public class PeaViewerApiTest {
     Assertions.assertNull(
         processService.getBpmnXml("test-module", "RenamedAwayProcess", "test-module|RenamedAwayProcess"));
 
-    final var logged = output.getOut() + output.getErr();
-    Assertions.assertTrue(
-        logged.contains("RenamedAwayProcess"),
-        () -> "a cockpit showing nothing for a workflow which is running deserves the reason: "
-            + logged);
-    Assertions.assertTrue(
-        logged.contains("declares that id without deploying a model under it"),
-        () -> "and the reason is the rename, not an id nobody ever used: "
-            + logged);
+    // a cockpit showing nothing for a workflow which is running deserves the reason, and the
+    // reason is the rename, not an id nobody ever used
+    final String[] reason = {
+        "BPMN process 'RenamedAwayProcess'", "declares that id without deploying a model under it"
+    };
+    Assertions.assertTrue(LoggedLines.oneLineHoldsAll(output, reason),
+        () -> LoggedLines.noLineHoldsAll(output, reason));
 
   }
 

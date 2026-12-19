@@ -169,15 +169,12 @@ public class PeaDeclaredProcessSubscriptionsTest {
             .map(InMemoryProcessEngine.ActiveSubscription::taskType)
             .toList(),
         "nothing outside the model says which of the two kinds the task was, so both are subscribed");
-    final var logged = output.getOut() + output.getErr();
-    assertTrue(
-        logged.contains("declared BPMN process 'order_approval'") && logged.contains(SCOPED_NAME),
-        () -> "the start names the id those subscriptions were opened for, and the names: "
-            + logged);
-    assertTrue(
-        logged.contains("subscribed twice"),
-        () -> "and says why there are two subscriptions per name: "
-            + logged);
+    // one line names the id those subscriptions were opened for and the names, and says why
+    // there are two subscriptions per name
+    final String[] opened = {
+        "declared BPMN process 'order_approval'", SCOPED_NAME, "subscribed twice"
+    };
+    assertTrue(LoggedLines.oneLineHoldsAll(output, opened), () -> LoggedLines.noLineHoldsAll(output, opened));
     assertEquals(
         List.of(List.of(TASK_DEFINITION), List.of(TASK_DEFINITION)),
         core.extensionKeys,
@@ -223,15 +220,12 @@ public class PeaDeclaredProcessSubscriptionsTest {
             .toList(),
         "the deployed process already asks for that name, and a second subscription for it "
             + "would serve nothing");
-    final var logged = output.getOut() + output.getErr();
-    assertTrue(
-        logged.contains("served by the subscriptions of the deployed processes"),
-        () -> "the start says that the old id needs nothing of its own: "
-            + logged);
-    assertTrue(
-        logged.contains("attributed to a deployed process"),
-        () -> "and what that costs, because the two cannot be told apart: "
-            + logged);
+    // one line says that the old id needs nothing of its own, and what that costs, because
+    // the two cannot be told apart
+    final String[] shared = {
+        "declared BPMN process 'order_approval'", "served by the subscriptions of the deployed processes", "attributed to a deployed process"
+    };
+    assertTrue(LoggedLines.oneLineHoldsAll(output, shared), () -> LoggedLines.noLineHoldsAll(output, shared));
 
   }
 
@@ -296,19 +290,15 @@ public class PeaDeclaredProcessSubscriptionsTest {
     service.startWorkflowProcessing(MODULE, new PeaProcessingContext(MODULE));
 
     assertTrue(engine.getSubscriptions().isEmpty(), "there is no name to subscribe for");
-    final var logged = output.getOut() + output.getErr();
+    // what cannot be reached has to be read before the rename is deployed. The same line
+    // names both ways out: wiring by task definition, and the way which asks nothing of the
+    // engine
+    final String[] unreachable = {
+        "BPMN process 'order_approval'", "no @WorkflowTask method serving that id names a task definition", "@WorkflowTask(taskDefinition = ...)", "keep deploying the old model under its old id"
+    };
     assertTrue(
-        logged.contains("no @WorkflowTask method serving that id names a task definition"),
-        () -> "what cannot be reached has to be read before the rename is deployed: "
-            + logged);
-    assertTrue(
-        logged.contains("@WorkflowTask(taskDefinition = ...)"),
-        () -> "and the way out is part of it: "
-            + logged);
-    assertTrue(
-        logged.contains("keep deploying the old model under its old id"),
-        () -> "as is the way which asks nothing of the engine: "
-            + logged);
+        LoggedLines.oneLineHoldsAll(output, unreachable),
+        () -> LoggedLines.noLineHoldsAll(output, unreachable));
 
   }
 

@@ -439,13 +439,11 @@ public class PeaDeploymentServiceTest {
 
     service.startWorkflowProcessing("mod", context);
 
-    final var said = output.getAll();
-    Assertions
-        .assertTrue(
-            said.contains("first") && said.contains("second") && said.contains(PeaTaskMeta.BPMN_TASK_ID),
-            "expected the start to name both elements and the meta entry which tells them apart, "
-                + "but it said: "
-                + said);
+    // one line names both elements and the meta entry which tells them apart
+    final String[] parts = {
+        "[first, second]", PeaTaskMeta.BPMN_TASK_ID
+    };
+    Assertions.assertTrue(LoggedLines.oneLineHoldsAll(output, parts), () -> LoggedLines.noLineHoldsAll(output, parts));
 
   }
 
