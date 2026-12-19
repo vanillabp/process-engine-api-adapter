@@ -701,8 +701,14 @@ before.
 
 **The sources jar stays here.** The other repositories stop binding `maven-source-plugin` for
 snapshots, because a release gets its sources jar from the profile `release` of
-`io.vanillabp:release-parent`. This repository has no release workflow yet. Until one runs with that
-profile, the root POM keeps binding the plugin, and a snapshot still carries a sources jar.
+`io.vanillabp:release-parent`. This repository had no release workflow when this was decided, so the
+root POM kept binding the plugin, and a snapshot still carries a sources jar.
+
+*Changed on 2026-12-18:* the repository has a release workflow now, `.github/workflows/release.yaml`,
+which builds with the profiles `release` and `central-portal`. The root POM still binds the plugin,
+so a snapshot keeps its sources jar. Both bindings together give each jar exactly one sources jar:
+the dry run of the release bundle showed that. Whether the binding in the root POM can go once a
+release has run is open.
 
 **A refused request is repeated.** `.mvn/maven.config` tells Maven to repeat a request which a
 server answers with 429 or 503. It repeats a request at most twice and waits as long as the
