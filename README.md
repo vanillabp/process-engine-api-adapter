@@ -38,6 +38,21 @@ This adapter runs on both platforms VanillaBP supports:
 Coverage is measured for each platform on its own. The tests of one platform never count for the
 code of the other. Click a badge to open its report.
 
+Once a week, the fixed work of the platform's load run runs against the in-memory mock of the
+Process-Engine-API: once with the adapter of the current commit and once with a baseline. Until the
+first release, the baseline is a pinned commit of this repository. After that it is the newest
+release. The graph shows the median of the current commit divided by the median of the baseline,
+week by week. A line near 1.0 means that a change did not make the adapter cost more. It does not
+say how fast your application will be, and it is not comparable with the graphs of another adapter
+or of the platform. A changed number of database statements per start, task, completion or message
+opens an issue at once. A time opens one when it is more than ten percent slower in two weeks in a
+row. Every row of the record names the Process-Engine-API version of both sides and the database,
+so a new API version can be told apart from a change of ours. Only Spring Boot is measured.
+[`load-test/README.md`](./load-test/README.md) says what the run measures and how to run it
+yourself.
+
+![Load run, Spring Boot](https://raw.githubusercontent.com/wiki/vanillabp/process-engine-api-adapter/load/spring-boot.svg)
+
 ## Why an adapter against the Process-Engine-API?
 
 Like VanillaBP, the Process-Engine-API does not depend on one BPMS. It works on a lower level,
@@ -866,6 +881,12 @@ the last build of the Camunda 7 adapter had run at 10:15. The break only showed 
 half later, inside somebody's pull request. The nightly build writes down which platform snapshot
 it used, with the timestamp and the build number. So a red night can be read either as a break of
 the platform or as a break of this repository.
+
+Once a week, `load-run.yaml` runs the fixed work of the platform's load run against the in-memory
+mock, with the adapter of `main` and with a baseline. It writes one row into the wiki and keeps an
+issue labelled `load-run` open while it is red. It is no check of a pull request, and nothing on
+`main` depends on it. `vanillabp/ops` starts it, like the nightly build.
+[`load-test/README.md`](./load-test/README.md) describes it.
 
 ## Release
 
