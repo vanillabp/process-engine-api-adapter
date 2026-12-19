@@ -50,6 +50,8 @@ jobs:
         with:
           java-version: 25
           distribution: temurin
+      # Maven 3.9 and not the Maven of the runner image, see the action
+      - uses: vanillabp/maven-release-parent/.github/actions/use-maven@main
       # The Maven repository of the newest run on main. 'cache: maven' of setup-java keys on
       # the POMs alone, and GitHub never writes a key again once it exists. So whatever the
       # first save lacked, every later run fetched from Maven Central again, and Central
@@ -66,6 +68,10 @@ jobs:
             maven-
       # the cache above can hold old snapshots of our own, so they go and Maven fetches the newest
       - uses: vanillabp/maven-release-parent/.github/actions/forget-cached-snapshots@main
+      # every file of the local repository newer than this mark was fetched by this job
+      - uses: vanillabp/maven-release-parent/.github/actions/count-fetched-artifacts@main
+        with:
+          step: mark
       # The step which names the snapshot reads what is newer than this marker, so it names
       # only what Maven fetched tonight.
       - name: Mark the moment the build starts
@@ -187,3 +193,9 @@ jobs:
         with:
           path: ~/.m2/repository
           key: ${{ steps.maven-cache.outputs.cache-primary-key }}
+      # also after a failed build: a 429 of Maven Central is the case to measure
+      - name: Count what Maven fetched past the cache
+        if: always()
+        uses: vanillabp/maven-release-parent/.github/actions/count-fetched-artifacts@main
+        with:
+          step: report
