@@ -108,6 +108,35 @@ managed version, scope and exclusions into a dependency, but not the optional fl
 publish says nothing at all about that dependency. Lombok reached the runtime classpath of
 every application that way, here and in the platform.
 
+## A module declares what it uses
+
+A module declares every library its code uses, with the scope the code really needs. It does not
+rely on another dependency which happens to bring the library along. That works until the other
+dependency leaves. Then a module which nobody touched breaks, for example at `testCompile` or in the
+javadoc check. An optional library is the dangerous kind. It is on our own compile path and on
+nobody else's. The engine client of this adapter, the Process-Engine-API of bpm-crafters, is a
+library of a third party, so its dependencies can change with any release.
+
+`mvn install -DskipTests dependency:analyze` lists two cases for each module:
+
+- **Used undeclared dependencies.** Declare each one in the module which uses it, with the scope it
+  really needs. A library which only the tests use, but which already reached the module in scope
+  `compile`, keeps that scope, so the class path of the published artifact does not change.
+- **Declared unused dependencies.** Read them, do not obey them. The plugin reads bytecode. So it
+  calls a dependency unused which is needed only at runtime, by javadoc or by an annotation
+  processor. Remove one only for a reason, and give the reason in the commit message. Keep one
+  against the plugin with a comment in the POM which says why. Some kinds are known and need no
+  comment: a Spring Boot starter, a JDBC driver, a Quarkus extension, a test engine such as
+  `junit-jupiter`, the support module of a platform, Lombok and other annotation processors.
+
+**Whoever removes a dependency compiles AND runs the javadoc check.** The javadoc plugin reads the
+annotations of every class it resolves. So a missing annotation library fails the javadoc check
+while the compiler is still green. The check runs in the phase `package`, so `mvn install
+-DskipTests` runs both.
+
+The analysis is not bound into the build. With `failOnWarning` it would fail on every dependency of
+the second kind, until each one is excluded by name.
+
 ## A POM comment says what this POM does
 
 A comment in a POM says what this POM sets and why it differs from what it would get for free. It
