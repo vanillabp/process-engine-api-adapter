@@ -120,6 +120,16 @@
       </dependency>
       <dependency>
         <groupId>io.vanillabp</groupId>
+        <artifactId>vanillabp-integration-spi</artifactId>
+        <version>${adapter-platform.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.vanillabp</groupId>
+        <artifactId>vanillabp-extension-spi</artifactId>
+        <version>${adapter-platform.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.vanillabp</groupId>
         <artifactId>vanillabp-spring-boot-integration</artifactId>
         <version>${adapter-platform.version}</version>
       </dependency>
@@ -169,6 +179,22 @@
         <groupId>io.vanillabp</groupId>
         <artifactId>process-engine-api-mock</artifactId>
         <version>${project.version}</version>
+      </dependency>
+
+      <!-- the version quarkus-junit-internal brings. Neither BOM manages it, and the
+           Quarkus tests compile against it -->
+      <dependency>
+        <groupId>org.jboss.shrinkwrap</groupId>
+        <artifactId>shrinkwrap-api</artifactId>
+        <version>1.2.6</version>
+      </dependency>
+
+      <!-- the same version as rest-assured, which brings it. The Quarkus BOM manages
+           rest-assured but not this part of it -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>json-path</artifactId>
+        <version>6.0.1</version>
       </dependency>
 
       <!-- 'provided' here and again at every declaration below: Lombok translates the
