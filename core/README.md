@@ -12,6 +12,21 @@ Dependencies: `io.vanillabp:vanillabp-adapter-spi` (the adapter SPI, which bring
 SPI and the extension SPI as transitive dependencies) and
 `dev.bpm-crafters.process-engine-api:process-engine-api` (the plain API artifact).
 
+1. [Contents](#contents)<br>
+   The classes of the module and what each one does.
+2. [Reading BPMN (`readBpmn`)](#reading-bpmn-readbpmn)<br>
+   How the module learns the ids of the executable processes.
+3. [Deploying (`prepareBpmn` → `deployResources`)](#deploying-preparebpmn--deployresources)<br>
+   How the models of a workflow module reach the engine.
+4. [Two-phase start ↔ `ExecutionMode` mapping](#two-phase-start--executionmode-mapping)<br>
+   Which mode each phase of a start uses.
+5. [Observing user tasks (`io.vanillabp.pea.observation`)](#observing-user-tasks-iovanillabppeaobservation)<br>
+   How an extension watches user tasks next to the adapter.
+6. [Process-Engine-API interfaces used](#process-engine-api-interfaces-used)<br>
+   The parts of the API the module calls.
+7. [Platform version guard](#platform-version-guard)<br>
+   How the adapter checks the platform version it was built against.
+
 ## Contents
 
 - `PeaAdapter`: constants, above all the adapter type `"process-engine-api"`.

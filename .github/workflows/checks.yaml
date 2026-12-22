@@ -43,6 +43,16 @@ jobs:
       - name: Every citation of a decision points at something which exists
         uses: vanillabp/maven-release-parent/.github/actions/check-decision-citations@main
 
+  # A README with four or more sections gets a table of contents at the top, so a reader sees
+  # at once what the page holds and where to jump. The check needs a checkout and nothing else.
+  # The script lives in vanillabp/maven-release-parent, which also runs its self test.
+  readme-toc-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Every long README has a table of contents
+        uses: vanillabp/maven-release-parent/.github/actions/check-readme-toc@main
+
   # A new client version can bring a setting which the adapter does not pass on yet. The build
   # stays green and nobody notices, because the adapter configures the client itself and reads only
   # its own keys. So this job reads the client jars of the base branch and of the pull request,
