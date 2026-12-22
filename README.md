@@ -15,6 +15,57 @@ If you want to **use** this adapter, read the
 builds on are explained in the [VanillaBP wiki](https://github.com/vanillabp/adapter-platform-integration/wiki).
 This `README.md` is for contributors.
 
+1. [Documentation and supported platforms](#documentation-and-supported-platforms)<br>
+   Where users read, and the coverage of each platform.
+2. [Why an adapter against the Process-Engine-API?](#why-an-adapter-against-the-process-engine-api)<br>
+   What one adapter on top of a BPMS-neutral API can reach.
+3. [ExecutionMode and VanillaBP's two-phase start](#executionmode-and-vanillabps-two-phase-start)<br>
+   How the two phases of a start map to the modes of a command.
+4. [Coordinates](#coordinates)<br>
+   The modules and their Maven artifacts.
+5. [Supported Process-Engine-API version](#supported-process-engine-api-version)<br>
+   Where the version this adapter is built against is set.
+6. [Configuration](#configuration)<br>
+   How an application configures an adapter of this type.
+7. [Behavior and limitations](#behavior-and-limitations)<br>
+   What the adapter does for each feature, and what it cannot do.
+8. [Only a claimed process is served](#only-a-claimed-process-is-served)<br>
+   What happens to a deployed process that no workflow service claims.
+9. [What a subscription asks the engine for](#what-a-subscription-asks-the-engine-for)<br>
+   Why every subscription names the values it wants.
+10. [What a `@TaskParam` receives](#what-a-taskparam-receives)<br>
+    The adapter passes the delivered value on, and the platform converts it.
+11. [Observing the user tasks of an application](#observing-the-user-tasks-of-an-application)<br>
+    How a task list or a cockpit watches user tasks without a second subscription.
+12. [What an application hears about a canceled task](#what-an-application-hears-about-a-canceled-task)<br>
+    Why no CANCELED notification follows on this BPMS.
+13. [What the adapter remembers about the deployed models](#what-the-adapter-remembers-about-the-deployed-models)<br>
+    The models read at boot stand in for a repository API.
+14. [What an id without a model still gets](#what-an-id-without-a-model-still-gets)<br>
+    How workflows on a renamed process keep being served.
+15. [The meta a delivered task carries](#the-meta-a-delivered-task-carries)<br>
+    The keys a delivered task may carry, and where they come from.
+16. [Outbound operations: one handler per operation](#outbound-operations-one-handler-per-operation)<br>
+    Each call to the engine is one handler with a phase one and a phase two.
+17. [When a phase-one check runs](#when-a-phase-one-check-runs)<br>
+    Why the checks run just before the transaction commits.
+18. [Which phase-two failures are repeated](#which-phase-two-failures-are-repeated)<br>
+    The one kind of failure the outbox can tell apart.
+19. [What this adapter says about a value type](#what-this-adapter-says-about-a-value-type)<br>
+    The adapter's answer when the platform asks what happens to a type.
+20. [Decision log](#decision-log)<br>
+    The decisions the code may cite, and how they are numbered.
+21. [Build](#build)<br>
+    The order in which to build, and the commands.
+22. [Release](#release)<br>
+    Why there is no release yet, and how a maintainer starts one.
+23. [Test coverage](#test-coverage)<br>
+    One coverage report per platform, and its gate.
+24. [Noteworthy & Contributors](#noteworthy--contributors)<br>
+    Who made VanillaBP and who inspired it.
+25. [License](#license)<br>
+    Apache License 2.0.
+
 > **Experimental, mock first.** This adapter is developed against an in-memory fake of the
 > Process-Engine-API (module `mock/`). The goal is to find out, one feature at a time, where
 > VanillaBP or the Process-Engine-API needs an extension. These findings are collected in
