@@ -455,7 +455,7 @@ Camunda-managed user task whose external form reference no method names. So thre
 different things about one situation. Closing that gap needs either a change in that adapter or the
 report in the core described above. Whoever takes it on should start from this entry.
 
-`PeaUnservedUserTasksTest` holds both messages, both keys a method may be wired by, the silence
+PeaUnservedUserTasksTest holds both messages, both keys a method may be wired by, the silence
 about a process nobody claims, that the line is an INFO, and that a user task without a reference
 becomes neither a spec nor a subscription.
 
@@ -503,7 +503,7 @@ tell a task meant for a task list from a forgotten method. This adapter had no v
 the rule is simply the one all three adapters share.
 
 **A user task with an external form reference** is handed to the core as before, and the core asks
-for the method or the line. The INFO report of decision 15 and `PeaUnservedUserTasks` are gone. The
+for the method or the line. The INFO report of decision 15 and PeaUnservedUserTasks are gone. The
 message of the core now says what the report said, and it ends the boot.
 
 **A user task without an external form reference** never becomes a spec of the core. Nothing can be
