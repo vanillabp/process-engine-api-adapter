@@ -18,9 +18,46 @@
     <module>integration-tests</module>
   </modules>
 
+  <properties>
+    <!-- Here, next to the BOM import below which reads it, and not in the root POM -->
+    <quarkus.version>4.0.2.1</quarkus.version>
+  </properties>
+
+  <!-- A library which the Quarkus BOM manages gets no version of ours in the Quarkus modules.
+       See decision 24 in the repository's DECISIONS.md. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.quarkus</groupId>
+        <artifactId>quarkus-bom</artifactId>
+        <version>${quarkus.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Two test libraries which the Quarkus BOM does not manage. Keep json-path at the
+           version of rest-assured in the Quarkus BOM, and shrinkwrap-api at the version
+           quarkus-junit-internal brings along. -->
+      <dependency>
+        <groupId>io.rest-assured</groupId>
+        <artifactId>json-path</artifactId>
+        <version>6.3.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jboss.shrinkwrap</groupId>
+        <artifactId>shrinkwrap-api</artifactId>
+        <version>1.2.6</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <build>
     <pluginManagement>
       <plugins>
+        <plugin>
+          <groupId>io.quarkus</groupId>
+          <artifactId>quarkus-maven-plugin</artifactId>
+          <version>${quarkus.version}</version>
+        </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <configuration>

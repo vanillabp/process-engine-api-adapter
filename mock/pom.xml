@@ -12,6 +12,28 @@
   <name>VanillaBP Process-Engine-API adapter - In-memory mock</name>
   <description>Hand-written in-memory fake of the bpm-crafters Process-Engine-API used to run the adapter without a real BPMS.</description>
 
+  <!-- This module is shared: both platforms use it. So it inherits no platform BOM, and
+       each version below is a pin of our own. It is the OLDER of the two versions which the
+       Spring Boot BOM and the Quarkus BOM manage. Checked against Spring Boot 4.2.1 and Quarkus
+       4.0.2.1. Raise a version here when the older of the two BOMs raises it, and only then.
+       Renovate leaves this file alone for that reason. See decision 24 in the repository's
+       DECISIONS.md. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <!-- both manage 6.1.3. All JUnit entries move together. -->
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>6.1.3</version>
+      </dependency>
+      <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter-api</artifactId>
+        <version>6.1.3</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>dev.bpm-crafters.process-engine-api</groupId>

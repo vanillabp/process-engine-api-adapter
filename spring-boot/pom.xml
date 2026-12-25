@@ -12,6 +12,25 @@
   <name>VanillaBP Process-Engine-API adapter - Spring Boot</name>
   <description>Spring Boot auto-configuration registering the Process-Engine-API adapter (mock-backed by default).</description>
 
+  <properties>
+    <!-- Here, next to the BOM import below which reads it, and not in the root POM -->
+    <spring-boot.version>4.2.1</spring-boot.version>
+  </properties>
+
+  <!-- A library which the Spring Boot BOM manages gets no version of ours in this module. See
+       decision 24 in the repository's DECISIONS.md. -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
     <dependency>
       <groupId>org.projectlombok</groupId>

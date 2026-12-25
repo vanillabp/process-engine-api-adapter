@@ -118,11 +118,12 @@ git worktree add --detach "$work_dir/baseline-src" "$baseline_commit" >/dev/null
 trap 'git worktree remove --force "$work_dir/baseline-src" >/dev/null 2>&1 || true' EXIT
 
 # What each side builds: its version, read from its own root POM, and the Spring Boot of
-# this commit, which both sides run on. The Process-Engine-API version is read from each
-# application below, because that is the one which answered.
+# this commit, which both sides run on. The Spring Boot module has that version, because only
+# it imports the Spring Boot BOM. The Process-Engine-API version is read from each application
+# below, because that is the one which answered.
 version="$(evaluate "$root/pom.xml" project.version)"
 baseline_version="$(evaluate "$work_dir/baseline-src/pom.xml" project.version)"
-spring_boot="$(evaluate "$root/pom.xml" spring-boot.version)"
+spring_boot="$(evaluate "$root/spring-boot/pom.xml" spring-boot.version)"
 harness="$(evaluate "$root/load-test/pom.xml" load-harness.version)"
 
 # Installs the adapter of the given checkout into the given repository. The mock comes with
