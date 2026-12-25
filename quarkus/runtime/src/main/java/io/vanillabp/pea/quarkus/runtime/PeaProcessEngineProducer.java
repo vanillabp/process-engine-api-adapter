@@ -1,16 +1,17 @@
 package io.vanillabp.pea.quarkus.runtime;
 
-import io.quarkus.arc.DefaultBean;
 import io.vanillabp.pea.deployment.PeaDeployedProcessesRegistry;
 import io.vanillabp.pea.mock.InMemoryProcessEngine;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import jakarta.enterprise.inject.Reserve;
 import jakarta.inject.Singleton;
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * Produces the default implementation of the Process-Engine-API: a mock which keeps all in
- * memory. The bean is a {@link DefaultBean}. An application which brings a real
+ * memory. The bean is a {@link Reserve}. An application which brings a real
  * implementation, as beans of the API interfaces, replaces it without further work.
  * <p>
  * The one {@link InMemoryProcessEngine} instance implements every interface of the API the
@@ -36,7 +37,8 @@ public class PeaProcessEngineProducer {
    */
   @Produces
   @Singleton
-  @DefaultBean
+  @Reserve
+  @Priority(0)
   public InMemoryProcessEngine peaInMemoryProcessEngine() {
 
     // No property picks the engine, so a startup check has no configuration to read. This

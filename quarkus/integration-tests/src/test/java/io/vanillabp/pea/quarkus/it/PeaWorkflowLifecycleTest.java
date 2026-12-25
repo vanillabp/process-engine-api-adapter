@@ -63,7 +63,7 @@ public class PeaWorkflowLifecycleTest {
           "quarkus.http.port", Integer.toString(OneFreePortPerJvm.getPort()),
           // The application runs in a separate JVM. So its own log is the only place where a
           // failure inside it can be read afterwards.
-          "quarkus.log.file.enable", "true",
+          "quarkus.log.file.enabled", "true",
           "quarkus.log.file.path", Path
               .of("target", "pea-e2e-application.log")
               .toAbsolutePath()

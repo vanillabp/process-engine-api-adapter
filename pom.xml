@@ -78,27 +78,13 @@
     <spi-for-java.version>2.0.0</spi-for-java.version>
     <adapter-platform.version>2.0.2-SNAPSHOT</adapter-platform.version>
     <process-engine-api.version>1.8</process-engine-api.version>
-    <spring-boot.version>4.2.1</spring-boot.version>
-    <quarkus.version>3.40.2.1</quarkus.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
-      <!-- Platforms -->
-      <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-dependencies</artifactId>
-        <version>${spring-boot.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-      <dependency>
-        <groupId>io.quarkus</groupId>
-        <artifactId>quarkus-bom</artifactId>
-        <version>${quarkus.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
+      <!-- No platform BOM here, because the modules of both platforms inherit this POM. The
+           Spring Boot BOM is imported in spring-boot/pom.xml and the Quarkus BOM in
+           quarkus/pom.xml. See decision 24 in the repository's DECISIONS.md. -->
 
       <!-- bpm-crafters Process-Engine-API (Kotlin, Java-compatible; no Kotlin plugins needed) -->
       <dependency>
@@ -179,22 +165,6 @@
         <groupId>io.vanillabp</groupId>
         <artifactId>process-engine-api-mock</artifactId>
         <version>${project.version}</version>
-      </dependency>
-
-      <!-- the version quarkus-junit-internal brings. Neither BOM manages it, and the
-           Quarkus tests compile against it -->
-      <dependency>
-        <groupId>org.jboss.shrinkwrap</groupId>
-        <artifactId>shrinkwrap-api</artifactId>
-        <version>1.2.6</version>
-      </dependency>
-
-      <!-- the same version as rest-assured, which brings it. The Quarkus BOM manages
-           rest-assured but not this part of it -->
-      <dependency>
-        <groupId>io.rest-assured</groupId>
-        <artifactId>json-path</artifactId>
-        <version>6.0.1</version>
       </dependency>
 
       <!-- 'provided' here and again at every declaration below: Lombok translates the
@@ -283,11 +253,6 @@
               <sourceFileExclude>**/*$$accessor.java</sourceFileExclude>
             </sourceFileExcludes>
           </configuration>
-        </plugin>
-        <plugin>
-          <groupId>io.quarkus</groupId>
-          <artifactId>quarkus-maven-plugin</artifactId>
-          <version>${quarkus.version}</version>
         </plugin>
       </plugins>
     </pluginManagement>

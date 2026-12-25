@@ -14,6 +14,21 @@
       "matchUpdateTypes": ["minor", "major"],
       "automerge": false,
       "addLabels": ["needs-doc-update"]
+    },
+    {
+      "description": "json-path follows Quarkus, not Renovate. The Quarkus BOM manages rest-assured but not json-path, so quarkus/pom.xml pins json-path at the rest-assured version of that BOM. A newer json-path would mix two REST Assured versions in the Quarkus tests. Raise it together with the Quarkus update which raises rest-assured. The rule also stops the switch to json-path-gpath, a name which exists only from 6.3.0 on.",
+      "matchPackageNames": ["io.rest-assured:json-path", "io.rest-assured:json-path-gpath"],
+      "enabled": false
+    },
+    {
+      "description": "shrinkwrap-api follows Quarkus, not Renovate. The Quarkus test framework brings shrinkwrap-impl-base through shrinkwrap-depchain, whose version the Quarkus BOM manages. The api has to stay at that same version: shrinkwrap-api 2 moved classes which impl-base 1.2 still loads, and every QuarkusUnitTest fails at the start. Raise it together with the Quarkus update which raises shrinkwrap-depchain.",
+      "matchPackageNames": ["org.jboss.shrinkwrap:shrinkwrap-api"],
+      "enabled": false
+    },
+    {
+      "description": "The modules which both platforms use take the older of the two versions which the Spring Boot BOM and the Quarkus BOM manage. Those versions move when the older BOM moves, never on their own, so Renovate leaves the files which hold them alone.",
+      "matchFileNames": ["core/pom.xml", "mock/pom.xml", "test-coverage-report/coverage-gate/pom.xml"],
+      "enabled": false
     }
   ]
 }
