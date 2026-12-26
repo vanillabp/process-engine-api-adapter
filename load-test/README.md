@@ -65,8 +65,8 @@ replaces the pin without a change to the workflow. The application in this direc
 from the same commit. It differs only in `load.adapter.version`, and with the adapter in the
 platform, the Process-Engine-API and the mock which come with it. That is why `pom.xml` here has no
 parent from this repository and no module of the root POM lists it: the root POM manages the
-platform at the numbers of this commit, and under it the baseline would arrive with them. So a
-normal build and the pull-request checks never build this application.
+VanillaBP platform at the numbers of this commit, and under it the baseline would arrive with them.
+So a normal build and the pull-request checks never build this application.
 
 While both sides name the same platform snapshot, both get the snapshot of the day. Then the
 difference between the two sides is a change of this repository and nothing else. A side which

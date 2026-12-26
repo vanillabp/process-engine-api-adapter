@@ -88,6 +88,11 @@
             <coverage.threshold.spring-boot>${coverage.threshold.spring-boot}</coverage.threshold.spring-boot>
             <coverage.threshold.quarkus>${coverage.threshold.quarkus}</coverage.threshold.quarkus>
             <coverage.rule>${coverage.rule}</coverage.rule>
+            <!-- where SharedVersionsTest finds the BOMs of the two platforms. The second
+                 repository is the one which '-Dmaven.repo.local.tail' puts behind the first,
+                 and it stays unresolved when a build names none -->
+            <shared.versions.repository>${settings.localRepository}</shared.versions.repository>
+            <shared.versions.repository.tail>${maven.repo.local.tail}</shared.versions.repository.tail>
           </systemPropertyVariables>
         </configuration>
       </plugin>
