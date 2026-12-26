@@ -74,9 +74,17 @@
          the distance between a passing build and the rule is readable without opening
          the report -->
     <coverage.rule>90</coverage.rule>
+    <!-- A pin of our own, although Spring Boot manages Lombok: the Quarkus BOM does not, and
+         this root POM imports no platform BOM. The compiler's annotationProcessorPaths need a
+         version in every module, the shared ones and the Quarkus modules included, so the
+         version has to stand here. Keep it at the version Spring Boot manages. It can go once
+         the Quarkus BOM manages Lombok as well, and the compiler takes the version from each
+         module's dependencyManagement (annotationProcessorPathsUseDepMgmt). -->
     <lombok.version>1.18.48</lombok.version>
     <spi-for-java.version>2.0.0</spi-for-java.version>
     <adapter-platform.version>2.0.2-SNAPSHOT</adapter-platform.version>
+    <!-- the Process-Engine-API this adapter is built for. Neither platform BOM manages it, so
+         the pin stays -->
     <process-engine-api.version>1.8</process-engine-api.version>
   </properties>
 
