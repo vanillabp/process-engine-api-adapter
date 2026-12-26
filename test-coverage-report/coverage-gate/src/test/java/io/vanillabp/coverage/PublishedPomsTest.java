@@ -26,6 +26,11 @@ import io.vanillabp.integration.test.utils.SuppressOutputExtension;
  * consumer reads the newest build of that parent. On 2026-09-27 that turned every Quarkus
  * blueprint red, while the repository which published the POM stayed green.
  * <p>
+ * The third check reads how the build is put together. Each module gets the BOM of its own
+ * platform through its parents, and no module gets both. If a module gets both, the first
+ * import wins for every library the two have in common, and the module builds with versions
+ * the other platform chose.
+ * <p>
  * The rules of the checks live in {@link PublishedPoms}, in the module 'test-utils' of the
  * platform. Every repository of VanillaBP can make these mistakes, and all make them in the
  * same way. So the rules live in one place, and each repository calls them. A copy in each
@@ -73,6 +78,16 @@ public class PublishedPomsTest {
     PublishedPoms
         .ofTheRepositoryUnderTest(PublishedPoms.THE_SOURCE_POM)
         .handAnApplicationNoPropertyInsteadOfAValue();
+
+  }
+
+  @Test
+  @DisplayName("no module of this repository gets the BOMs of both platforms")
+  public void noModuleGetsTheBomsOfBothPlatforms() {
+
+    PublishedPoms
+        .ofTheRepositoryUnderTest(PublishedPoms.THE_SOURCE_POM)
+        .onlyOnePlatformBomPerModule();
 
   }
 
