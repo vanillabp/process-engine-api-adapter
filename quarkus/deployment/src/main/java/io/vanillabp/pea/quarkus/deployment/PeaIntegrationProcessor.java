@@ -9,7 +9,6 @@ import io.vanillabp.integration.deployment.pipeline.VanillaBpAdapterDeploymentSe
 import io.vanillabp.integration.deployment.processservice.VanillaBpMigratableProcessServiceBuildItem;
 import io.vanillabp.pea.PeaAdapter;
 import io.vanillabp.pea.observation.PeaUserTaskObserver;
-import io.vanillabp.pea.quarkus.deployment.config.PeaProperties;
 import io.vanillabp.pea.quarkus.runtime.PeaDeploymentServiceProducer;
 import io.vanillabp.pea.quarkus.runtime.PeaProcessEngineProducer;
 import io.vanillabp.pea.quarkus.runtime.PeaProcessServiceProducer;
@@ -18,23 +17,35 @@ import io.vanillabp.pea.quarkus.runtime.PeaProcessServiceProducer;
  * The build steps of the Quarkus extension of the Process-Engine-API adapter. They announce
  * the adapter and its process-service bean to the VanillaBP Quarkus integration. They also
  * register the runtime producers, the default mock engine in memory among them.
+ * <p>
+ * The module has no build-time configuration of its own. A build-time mapping with the prefix
+ * <code>vanillabp</code>, even an empty one, would make Quarkus ignore every key below
+ * <code>vanillabp</code> which no mapping knows, and a typo there would no longer end the start.
+ * <p>
+ * The class is public because Javadoc refuses to build the documentation of a module without a
+ * public class, and every jar on Maven Central needs its documentation.
  */
-class PeaIntegrationProcessor {
+public class PeaIntegrationProcessor {
 
   private static final String FEATURE = "vanillabp-process-engine-api";
+
+  /**
+   * Quarkus builds the processor itself while it builds the application. It holds nothing.
+   */
+  public PeaIntegrationProcessor() {
+
+  }
 
   /**
    * Announces the adapter type and its
    * {@link io.vanillabp.pea.processservice.PeaProcessService} bean to the VanillaBP Quarkus
    * integration.
    *
-   * @param properties Build-time properties (forces config root registration)
    * @param featureProducer Feature build item producer
    * @return The build item describing this adapter's process service
    */
   @BuildStep
   VanillaBpMigratableProcessServiceBuildItem buildProcessServices(
-      final PeaProperties properties,
       final BuildProducer<FeatureBuildItem> featureProducer) {
 
     featureProducer.produce(new FeatureBuildItem(FEATURE));
