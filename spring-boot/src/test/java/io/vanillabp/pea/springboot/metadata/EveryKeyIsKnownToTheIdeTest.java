@@ -76,8 +76,19 @@ public class EveryKeyIsKnownToTheIdeTest {
   public static void readBothSides() throws IOException {
 
     metadata = metadataOfThisModule();
-    keysRead = new TreeMap<>();
-    collectKeys(PREFIX, VanillaBpPeaProperties.class, keysRead);
+    keysRead = keysOfTheOverlay();
+
+  }
+
+  /**
+   * Every key Spring Boot binds onto the overlay of this adapter, with <code>*</code> where the
+   * application chooses the name.
+   */
+  static Map<String, Type> keysOfTheOverlay() {
+
+    final var keys = new TreeMap<String, Type>();
+    collectKeys(PREFIX, VanillaBpPeaProperties.class, keys);
+    return keys;
 
   }
 

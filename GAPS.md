@@ -926,3 +926,26 @@ on its tasks either, that delivery never brings one.
 **Ready to be sent to bpm-crafters:** together with entry 19. The answer to a start should name
 the version tag of the started process definition, under the key `processDefinitionVersionTag`
 which tasks already use.
+
+## 32. A delivered task does not say which multi-instance round it belongs to
+
+**Needed by VanillaBP:** a handler method can read the item, the index and the total of a
+multi-instance element its task runs in (`@MultiInstanceElement`, `@MultiInstanceIndex`,
+`@MultiInstanceTotal`). The adapter hands these values over with every delivery, for each such
+element around the task. While VanillaBP wires a process, it also asks which multi-instance elements
+each task runs in. It compares them with the names on the methods and warns about a name the task
+never runs in.
+
+**Offered by the Process-Engine-API:** nothing. `TaskInformation` names no multi-instance element, no
+index and no item, and its free `meta` map has no agreed key for them (see entry 26 for the element
+of the task). A payload variable such as `loopCounter` belongs to one engine, and it does not say
+which element it counts.
+
+**Consequence for the adapter:** it hands over no multi-instance values. A handler method which asks
+for one fails when the task is delivered, and the message of the core says that the adapter supplied
+none. The adapter could read the elements out of the BPMN it deploys. It does not report them
+(`BpmnTaskSpec#multiInstanceElements` stays `null`), and so the core does not compare the names. The
+warning would advise naming an element the task runs in, and here such a method fails as well.
+
+**Ready to be sent to bpm-crafters:** yes. A delivered task should carry, for each multi-instance
+element around it, the element id, the index, the total and the item, the outermost element first.
