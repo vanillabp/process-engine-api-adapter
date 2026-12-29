@@ -35,6 +35,14 @@ jobs:
       actions: read
       issues: write
     steps:
+      # The script which reads a job log is the one of the Camunda 8 adapter. It is checked
+      # out and not copied, because it is tested there and a copy would go stale.
+      - uses: actions/checkout@v7
+        with:
+          repository: vanillabp/camunda8-adapter
+          ref: main
+          path: camunda8-adapter
+          sparse-checkout: bin
       - name: Open, comment on or leave alone the issue of the nightly
         env:
           GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
@@ -125,25 +133,9 @@ jobs:
           : > "$work/excerpt.md"
           if [ -n "${job_id:-}" ]; then
             gh run view --job "$job_id" --log-failed > "$work/job.log" 2>/dev/null || true
-            # every log line carries the job, the step and a timestamp before what was
-            # printed
-            sed -E 's/^[^\t]*\t[^\t]*\t[^ ]+ //' "$work/job.log" > "$work/plain.log" || true
-            # Maven's own summary, without the lines it prints after every failure about the
-            # switches to re-run it with
-            grep -aE '^\[ERROR\]' "$work/plain.log" \
-              | grep -avE '^\[ERROR\][[:space:]]*$|-> \[Help|\[Help [0-9]+\] http|To see the full stack trace|Re-run Maven using|For more information about the errors|After correcting the problems|mvn <args> -rf|See dump files|See /home/runner/' \
-              | head -30 > "$work/excerpt.md" || true
-            if [ ! -s "$work/excerpt.md" ]; then
-              # A job can go red where Maven said nothing at all, for instance in a step
-              # which runs after the build. The ten lines up to the runner's own error are
-              # what that leaves behind, and the tail of the log is not those lines: the
-              # cleanup of the job runs afterwards and prints more.
-              end=$(grep -anF '##[error]' "$work/plain.log" | tail -1 | cut -d: -f1) || true
-              if [ -n "${end:-}" ]; then
-                start=$(( end > 9 ? end - 9 : 1 ))
-                sed -n "${start},${end}p" "$work/plain.log" > "$work/excerpt.md" || true
-              fi
-            fi
+            # Maven's summary when Maven broke, and otherwise the last lines of the step
+            # which broke first
+            camunda8-adapter/bin/job-log-excerpt.sh "$work/job.log" > "$work/excerpt.md"
           fi
 
           {
@@ -168,8 +160,8 @@ jobs:
               cat "$work/excerpt.md"
               echo '```'
             else
-              echo "Nothing in that log is marked as an error, so there is nothing to quote"
-              echo "here. The run itself is the place to read."
+              echo "The log gives no reason which could be quoted here. The run itself is the"
+              echo "place to read."
             fi
             echo
             echo "The test reports and the application logs of a failed build are attached to"

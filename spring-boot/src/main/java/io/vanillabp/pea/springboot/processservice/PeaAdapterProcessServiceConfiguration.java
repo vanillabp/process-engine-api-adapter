@@ -7,7 +7,9 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 
+import io.vanillabp.integration.adapter.spi.AdapterConfigurationKeys;
 import io.vanillabp.integration.adapter.spi.MigratableProcessService;
+import io.vanillabp.pea.PeaConfigurationKeys;
 import io.vanillabp.pea.mock.InMemoryProcessEngine;
 import io.vanillabp.pea.springboot.PeaAdapterBeanRegistrar;
 import io.vanillabp.pea.springboot.VanillaBpPeaProperties;
@@ -38,6 +40,19 @@ public class PeaAdapterProcessServiceConfiguration {
   }
 
   /**
+   * Tells the platform which keys this adapter reads below its adapter ids. The method is static,
+   * because the platform asks for the bean before anything is deployed.
+   *
+   * @return The keys, see {@link PeaConfigurationKeys}
+   */
+  @Bean
+  public static AdapterConfigurationKeys peaConfigurationKeys() {
+
+    return PeaConfigurationKeys.keysReadBelowAnAdapterId();
+
+  }
+
+  /**
    * The default Process-Engine-API implementation, an in-memory mock. An application with a
    * real Process-Engine-API implementation replaces it with a bean of its own.
    *
@@ -59,6 +74,5 @@ public class PeaAdapterProcessServiceConfiguration {
     return new InMemoryProcessEngine();
 
   }
-
 
 }

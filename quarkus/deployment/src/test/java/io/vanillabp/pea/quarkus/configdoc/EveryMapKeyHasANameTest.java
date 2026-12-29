@@ -54,14 +54,21 @@ public class EveryMapKeyHasANameTest {
   @BeforeAll
   public static void readTheConfigModel() throws IOException {
 
-    final var model = configModelOfTheRuntimeModule();
-    keys = new TreeSet<>();
-    final var properties = PROPERTY.matcher(model);
+    keys = documentedKeys();
+
+  }
+
+  /** Every key of the runtime module as the build documented it, with map keys in quotes. */
+  static Set<String> documentedKeys() throws IOException {
+
+    final var documented = new TreeSet<String>();
+    final var properties = PROPERTY.matcher(configModelOfTheRuntimeModule());
     while (properties.find()) {
-      keys.add(properties
+      documented.add(properties
           .group(1)
           .replace("\\\"", "\""));
     }
+    return documented;
 
   }
 

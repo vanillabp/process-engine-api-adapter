@@ -221,8 +221,8 @@ see decision 21 in [`DECISIONS.md`](./DECISIONS.md):
   `process-engine-api`, with a type, a description and a default where there is one. Today the
   only key is the removed `fetch-variables`, deprecated with level `error`.
 
-So a new key needs its field in the overlay of both platforms and an entry in the hand-written
-file. `EveryKeyIsKnownToTheIdeTest` fails when the entry is missing, when an entry describes a key
+So a new key needs its field in the overlay of both platforms, its name in `PeaConfigurationKeys` (see
+below) and an entry in the hand-written file. `EveryKeyIsKnownToTheIdeTest` fails when the entry is missing, when an entry describes a key
 nobody reads, and when a type or a default differs from the code.
 
 The processor merges the hand-written file only while `javac` compiles. A change to that file alone
@@ -231,6 +231,16 @@ such a change.
 
 The Quarkus module needs none of this. It is a Quarkus extension, and its build writes a
 description of every key into `META-INF/quarkus-config-doc/`.
+
+### A key below the id of another adapter type
+
+An application may run adapters of several types. The overlay of this adapter binds its keys below
+every adapter id, also below the id of another type, where nobody reads them. So the adapter names
+its keys to the platform (`PeaConfigurationKeys`, a bean on both platforms), and the platform ends
+the start for a key below an id whose type does not read it. `EveryKeyIsNamedToThePlatformTest`
+exists in both platform modules. It fails when the named keys and the keys of the overlay differ at
+one of the four levels. `PeaKeyBelowAnotherAdapterTypeBootTest` on Spring Boot and
+`PeaKeyBelowAnotherAdapterTypeEndsTheStartTest` on Quarkus hold that the start ends.
 
 ## Behavior and limitations
 

@@ -1,5 +1,7 @@
 package io.vanillabp.pea.quarkus.runtime;
 
+import io.vanillabp.integration.adapter.spi.AdapterConfigurationKeys;
+import io.vanillabp.pea.PeaConfigurationKeys;
 import io.vanillabp.pea.deployment.PeaDeployedProcessesRegistry;
 import io.vanillabp.pea.mock.InMemoryProcessEngine;
 import jakarta.annotation.Priority;
@@ -66,6 +68,19 @@ public class PeaProcessEngineProducer {
   public PeaDeployedProcessesRegistry peaDeployedProcessesRegistry() {
 
     return new PeaDeployedProcessesRegistry();
+
+  }
+
+  /**
+   * Tells the platform which keys this adapter reads below its adapter ids.
+   *
+   * @return The keys, see {@link PeaConfigurationKeys}
+   */
+  @Produces
+  @Singleton
+  public AdapterConfigurationKeys peaConfigurationKeys() {
+
+    return PeaConfigurationKeys.keysReadBelowAnAdapterId();
 
   }
 
